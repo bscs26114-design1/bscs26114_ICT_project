@@ -1,0 +1,81 @@
+# ICT Lab 13 – Log File
+
+Task 1: Create GitHub Repository
+
+What I did: Created a new repository on GitHub.
+
+Result: Repository created successfully.
+
+Task 2: Create API Keys File
+
+What I did: Created a text file named `api_keys.txt` to save all API keys.
+
+Result: File created successfully. API keys were kept private.
+
+Task 3: Create Groq Account
+
+What I did: Created a Groq account and generated an API key.
+
+Result: Groq API key was saved safely.
+
+Task 4: Create Pinecone Account
+
+What I did: Created a Pinecone account and generated an API key.
+
+Result: Pinecone account was ready to use.
+
+Task 5: Create Cloudflare Account
+
+What I did: Created a Cloudflare account and generated an API token.
+
+Result: Cloudflare was ready for creating embeddings.
+
+Task 6: Notebook Setup
+
+What I did: Opened the provided notebook in Google Colab and added the required API details and index name.
+
+Result: Notebook was connected to the required services.
+
+Task 7: Create Embeddings
+
+What I did: Uploaded the PDF, extracted its text, divided it into chunks and created embeddings.
+
+Settings: Chunk size = 500, overlap = 50.
+
+Result: Embeddings were created and stored in Pinecone.
+
+Task 8: Write System Prompt
+
+What I did: Created a system prompt to guide the chatbot to answer questions using PDF information only.
+
+Result: System prompt was added successfully.
+
+Task 9: Create Three Indexes
+
+What I did: Created three indexes using different chunk sizes.
+Error: Limit reached so I tried different accounts.
+Result: Three indexes were created for testing.
+
+Task 10: Test Three Indexes
+
+What I did: Selected each index and asked the same question using the Gradio chatbot.
+
+Result: Collected the answers to compare the three setups.
+
+Task 11: Clean Notebook
+
+What I did: Removed real API keys and replaced them with placeholder values.
+
+Result: Notebook was prepared for sharing on GitHub.
+
+Task 12: Maintain Log File
+
+What I did: Recorded the tasks, settings and results in this log file.
+
+Result: Lab work was documented.
+
+Task 13: Upload Project to GitHub
+
+What I did: Uploaded the completed notebook, report PDF and log file to my GitHub repository.
+
+Result: Project files were submitted through GitHub.
