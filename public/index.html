@@ -2,72 +2,232 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PDF Chatbot</title>
+  <!-- Source mirror: public/style.css (inlined because main.py only serves public/index.html) -->
   <style>
-    body { font-family: Arial, sans-serif; max-width: 600px; margin: 20px auto; padding: 0 10px; }
-    #chat { border: 1px solid #ccc; height: 400px; overflow-y: auto; padding: 10px; margin-bottom: 10px; }
-    .msg { margin: 8px 0; padding: 8px 10px; border-radius: 6px; white-space: pre-wrap; }
-    .user { background: #d9ecff; text-align: right; }
-    .bot { background: #f0f0f0; }
-    #row { display: flex; gap: 8px; }
-    #input { flex: 1; padding: 8px; }
-    button { padding: 8px 16px; }
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background-color: #f4f6f8;
+      color: #1f2937;
+      margin: 0;
+      padding: 20px 12px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .chat-app {
+      width: 100%;
+      max-width: 680px;
+      height: min(85vh, 720px);
+      background-color: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid #e5e7eb;
+      background-color: #ffffff;
+    }
+
+    .chat-header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background-color: #fafafa;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      line-height: 1.5;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background-color: #2563eb;
+      color: #ffffff;
+      border-bottom-right-radius: 2px;
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background-color: #e5e7eb;
+      color: #111827;
+      border-bottom-left-radius: 2px;
+    }
+
+    .msg.error {
+      background-color: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 10px;
+      padding: 14px 16px;
+      border-top: 1px solid #e5e7eb;
+      background-color: #ffffff;
+    }
+
+    #input {
+      flex: 1;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    #input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+   #send {
+      padding: 10px 20px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      font-family: inherit;
+      color: #ffffff;
+      background-color: #16a34a;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    #send:hover:not(:disabled) {
+      background-color: #7c3aed;
+    }
+    #send:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 0;
+      }
+
+      .chat-app {
+        height: 100vh;
+        border: none;
+        border-radius: 0;
+      }
+
+      .msg {
+        max-width: 90%;
+      }
+    }
   </style>
 </head>
 <body>
-  <h2>PDF Chatbot</h2>
-  <div id="chat"></div>
-  <div id="row">
-    <input id="input" placeholder="Ask a question about the PDF...">
-    <button id="send">Send</button>
-  </div>
+  <main class="chat-app">
+    <header class="chat-header">
+      <h1>My PDF Assistant</h1>
+    </header>
 
+    <section id="chat" class="chat-messages" aria-live="polite"></section>
+
+    <form id="chat-form" class="chat-input-row">
+      <input
+        id="input"
+        type="text"
+        placeholder="Ask anything about the PDF..."
+        autocomplete="off"
+        aria-label="Message input"
+      >
+      <button id="send" type="submit">Send</button>
+    </form>
+  </main>
+
+  <!-- Source mirror: public/script.js (inlined because main.py only serves public/index.html) -->
   <script>
     const chat = document.getElementById("chat");
+    const form = document.getElementById("chat-form");
     const input = document.getElementById("input");
-    const button = document.getElementById("send");
+    const sendButton = document.getElementById("send");
 
     // One id per page load = one chat. Refreshing the page starts a new chat.
-    const sessionId = crypto.randomUUID();
+    const sessionId =
+      typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `session-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
     function addMessage(text, who) {
       const div = document.createElement("div");
-      div.className = "msg " + who;
+      div.className = `msg ${who}`;
       div.textContent = text;
       chat.appendChild(div);
       chat.scrollTop = chat.scrollHeight;
       return div;
     }
 
-    async function send() {
+    async function sendMessage(event) {
+      event.preventDefault();
+
       const message = input.value.trim();
-      if (!message) return;
+      if (!message || sendButton.disabled) return;
 
       addMessage(message, "user");
       input.value = "";
-      button.disabled = true;
+      sendButton.disabled = true;
+
       const reply = addMessage("Thinking...", "bot");
 
       try {
         const response = await fetch("/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: message, session_id: sessionId })
+          body: JSON.stringify({ message, session_id: sessionId }),
         });
-        if (!response.ok) throw new Error("Server error " + response.status);
-        const data = await response.json();
-        reply.textContent = data.answer;
-      } catch (error) {
-        reply.textContent = "Error: " + error.message;
-      }
 
-      button.disabled = false;
-      input.focus();
+        if (!response.ok) {
+          throw new Error(`Server error ${response.status}`);
+        }
+
+        const data = await response.json();
+        reply.textContent = data.answer ?? "No answer returned.";
+      } catch (error) {
+        reply.classList.add("error");
+        reply.textContent = `Error: ${error.message}`;
+      } finally {
+        sendButton.disabled = false;
+        chat.scrollTop = chat.scrollHeight;
+        input.focus();
+      }
     }
 
-    button.addEventListener("click", send);
-    input.addEventListener("keydown", (e) => { if (e.key === "Enter") send(); });
+    form.addEventListener("submit", sendMessage);
   </script>
 </body>
 </html>
